@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI Alignment Tutorial</title>
+<meta name="description" content="IEEE BigData 2026 tutorial: Agentic AI Alignment: Principles, Methods, Evaluation, and Responsible Deployment. Zhipeng Yin, Zichong Wang, Michael Larionov, and Wenbin Zhang.">
+<meta name="author" content="Zhipeng Yin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE formal academic event site: calm, exact, nothing decorative
+   IDEA the tutorial's own slide deck: Phoenix desert photo, slate band, four part colours
+   PICTURE full-bleed Phoenix sunrise with the two-hour session drawn to time scale along its foot
+   COLOUR white ground, slate #1e2432 bands, part colours pink, peach, sage, teal as fills
+   TYPE Source Serif 4 display (echoes the deck's serif titles) + Inter text
+   LAYOUT hero: title bottom-left over photo, cactus right, time band edge to edge; phone: stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161f);--ink:light-dark(#1e2432,#e8ebf1);--muted:light-dark(#525c70,#a7b0c0);--rule:light-dark(#dde2ea,#2b3242);--panel:light-dark(#f3f5f8,#1a1f2b);--link:light-dark(#1b4f8f,#9cc3ff);--slate:#1e2432;--p1:#ea9999;--p2:#f9cb9c;--p3:#b6d7a8;--p4:#a2c4c9;--on:#1e2432}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--p2);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,3.6vw,44px);max-width:22ch}
+h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lead{font-size:18px;color:var(--muted);max-width:62ch;margin-top:14px}
+.scroll{overflow-x:auto}
+
+/* nav */
+nav{background:var(--slate);color:#fff;z-index:20;padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+.mark{display:grid;grid-template-columns:repeat(4,6px);gap:3px;height:22px}
+.mark i{border-radius:2px}
+.mark i:nth-child(1){background:var(--p1)}.mark i:nth-child(2){background:var(--p2)}.mark i:nth-child(3){background:var(--p3)}.mark i:nth-child(4){background:var(--p4)}
+.brand small{font-weight:400;color:#b9c1d0;font-size:14px}
+.links{display:flex;gap:4px}
+.links a{flex:none;color:#e6e9f0;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
+.links a:hover{background:#2d3547;color:#fff}
+@media(min-width:900px){nav{position:sticky;top:0}}
+@media(max-width:899px){.links{overflow-x:auto;width:100%;margin-inline:-12px;padding-bottom:6px}}
+
+/* hero */
+.hero{position:relative;color:#fff;background:#2a2630 url("assets/img/phoenix.jpg") center 62%/cover no-repeat;display:grid;grid-template-rows:1fr auto;min-height:min(86svh,760px)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,26,37,.9) 0%,rgba(22,26,37,.72) 38%,rgba(22,26,37,.18) 72%,rgba(22,26,37,.05) 100%),linear-gradient(0deg,rgba(22,26,37,.55) 0%,rgba(22,26,37,0) 40%)}
+.hero-in{position:relative;align-self:end;padding:clamp(48px,8vw,110px) max(5vw,16px) clamp(28px,4vw,44px)}
+.hero-in .wrap{max-width:1240px}
+.hero h1{font-size:clamp(46px,7.4vw,92px);max-width:11ch;color:#fff}
+.hero .sub{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,2.4vw,28px);line-height:1.25;margin:16px 0 28px;max-width:30ch;color:#f3e6dc}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0 30px;max-width:620px;font-size:16px}
+.facts dt{color:#c9cfdb;font-size:14px;padding-top:2px}
+.facts dd{margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--p2);color:var(--on);font-weight:600;text-decoration:none}
+.btn:hover{background:#fbd9b6}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.tl{position:relative;display:flex;background:var(--slate)}
+.tl a{flex:0 0 calc(var(--m)/120*100%);background:var(--c);color:var(--on);text-decoration:none;padding:12px 14px 14px;display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.3;transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.tl a:nth-child(2){animation-delay:.08s}.tl a:nth-child(3){animation-delay:.16s}.tl a:nth-child(4){animation-delay:.24s}
+.tl a:hover{filter:brightness(1.05)}
+.tl b{font-size:15px}
+.tl i{font-style:normal;white-space:nowrap;margin-top:4px;font-weight:600}
+@keyframes grow{from{transform:scaleX(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tl a{animation:none}html{scroll-behavior:auto}}
+@media(max-width:700px){.hero{min-height:0;background-position:72% 50%}.hero::before{background:linear-gradient(0deg,rgba(22,26,37,.92) 0%,rgba(22,26,37,.72) 55%,rgba(22,26,37,.35) 100%)}.hero-in{padding-top:180px}.tl{flex-direction:column}.tl a{flex:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 16px}.tl i{margin:0 0 0 auto}}
+
+/* overview */
+.ov{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:start}
+.ov h2{margin-bottom:22px}
+.ov p{font-size:17px;max-width:64ch}
+.traj{margin:0;background:var(--panel);border-radius:16px;padding:22px 22px 18px}
+.intent{background:var(--slate);color:#fff;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:500}
+.steps{list-style:none;margin:0;padding:8px 0 0 22px;position:relative}
+.steps::before{content:"";position:absolute;left:30px;top:22px;bottom:22px;width:2px;background:var(--rule)}
+.steps li{position:relative;padding:11px 0 11px 30px;font-weight:500}
+.steps li::before{content:"";position:absolute;left:2px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--p2);box-shadow:0 0 0 4px var(--panel)}
+.steps li:last-child::before{background:var(--p3)}
+.steps small{display:block;font-weight:400;color:var(--muted);font-size:14px;line-height:1.4}
+.loop{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--rule);margin-top:8px;padding-top:12px;font-size:14px;color:var(--muted)}
+.loop b{color:var(--ink);font-weight:600}
+.traj figcaption{margin-top:14px;font-size:14px;line-height:1.5;color:var(--muted)}
+.traj figcaption b{color:var(--ink)}
+.def{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;border-top:1px solid var(--rule);padding-top:28px}
+.def h3{font-size:20px}
+.def blockquote{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(21px,2.3vw,28px);line-height:1.35;letter-spacing:-.01em;max-width:52ch}
+@media(max-width:860px){.ov,.def{grid-template-columns:minmax(0,1fr)}}
+
+/* framework table */
+.alt{background:var(--panel)}
+.fw-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);font-size:15px}
+thead th span{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+tbody th{font-weight:600;white-space:nowrap}
+tbody th a{color:inherit;text-decoration:none}
+tbody th a:hover{text-decoration:underline}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+@media(max-width:700px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}}
+
+/* agenda */
+.ag-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end;margin-bottom:32px}
+.ag-head p{margin:0;color:var(--muted);max-width:44ch}
+.part{margin-top:22px}
+.ph{background:var(--c);color:var(--on);border-radius:14px 14px 0 0;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.ph h3{font-size:24px}
+.ph span{font-weight:600}
+.ph em{font-style:normal;font-weight:600;white-space:nowrap}
+.who{margin-left:auto;display:inline-flex;align-items:center;gap:8px;color:var(--on);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
+.who:hover b{text-decoration:underline}
+.who b{font-weight:600}
+.who img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.who img+img{margin-left:-14px}
+.secs{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec{background:var(--bg);padding:20px 20px 18px;display:flex;flex-direction:column}
+.sec .n{display:block;font-family:Inter,system-ui,sans-serif;font-size:14px;letter-spacing:0;color:var(--muted);font-weight:500;margin-bottom:6px}
+.sec h4{font-family:"Source Serif 4",Georgia,serif;font-size:21px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.sec ul{list-style:none;margin:0 0 14px;padding:0;font-size:15px}
+.sec li{padding:5px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:2.4em minmax(0,1fr)}
+.sec li b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.take{font-size:15px;line-height:1.5;margin:auto 0 10px;padding-top:4px}
+.take::before{content:"Key message: ";font-weight:600}
+.ch{font-size:14px}
+.qa{background:var(--bg);padding:18px 20px;font-size:16px;margin:0}
+@media(max-width:1100px){.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.c3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.c2,.c4{grid-template-columns:minmax(0,1fr)}.who{order:3;flex-basis:100%;margin-left:0}}
+
+/* speakers */
+.spk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.6vw,36px);margin-top:32px}
+.pt{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:600;line-height:1.4;margin:8px 0 0}
+.pt::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--c);transform:translateY(1px)}
+@media(max-width:1100px) and (min-width:901px){.spk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.person img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--panel)}
+.person h3{margin-top:18px;font-size:26px}
+.role{margin:8px 0 10px;color:var(--muted);font-size:15px;line-height:1.45}
+.plinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:15px;font-weight:500}
+.person p{font-size:15px;line-height:1.6}
+@media(max-width:900px){.spk{grid-template-columns:minmax(0,1fr)}.person{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 20px}.person img{grid-row:span 4}.person h3{margin-top:0}}
+@media(max-width:520px){.person{grid-template-columns:minmax(0,1fr)}.person img{max-width:220px;grid-row:auto}.person h3{margin-top:16px}}
+
+/* book */
+.book{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.book img{height:auto;border-radius:6px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.book .cite{font-size:17px;margin:14px 0 24px;max-width:60ch}
+.chs{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:40px}
+.chs li{break-inside:avoid;padding:10px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:2em minmax(0,1fr)}
+.chs b{font-variant-numeric:tabular-nums;color:var(--muted)}
+.chs span{display:block;color:var(--muted);font-size:14px}
+@media(max-width:700px){.book{grid-template-columns:minmax(0,1fr)}.book img{max-width:200px}}
+
+/* contact + footer */
+.contact{background:var(--slate);color:#e8ebf1}
+.contact h2{color:#fff}
+.contact a{color:#ffd5ad}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
+.cgrid a{overflow-wrap:anywhere}
+@media(max-width:1000px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid div{border-top:2px solid var(--c);padding-top:12px}
+.cgrid b{display:block;color:#fff}
+.cgrid span{color:#b9c1d0;font-size:14px}
+@media(max-width:560px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+footer{background:#161a24;color:#aab2c2;font-size:14px;padding:22px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:#e6e9f0}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Agentic AI Alignment <small>IEEE BigData 2026</small></a>
+    <div class="links">
+      <a href="#overview">Overview</a>
+      <a href="#framework">Framework</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#speakers">Speakers</a>
+      <a href="#book">Book</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-in">
+    <div class="wrap">
+      <h1>Agentic AI Alignment</h1>
+      <p class="sub">Principles, Methods, Evaluation, and Responsible Deployment</p>
+      <dl class="facts">
+        <dt>Event</dt><dd>Tutorial at the 2026 IEEE International Conference on Big Data</dd>
+        <dt>When</dt><dd>December 14–17, 2026 (session time to be announced)</dd>
+        <dt>Where</dt><dd>Sheraton Phoenix Downtown, Phoenix, Arizona, USA</dd>
+      </dl>
+      <div class="cta">
+        <a class="btn" href="#agenda">See the agenda</a>
+        <a class="btn ghost" href="assets/slides/Agentic_AI_Alignment_Tutorial.pdf">Download slides (PDF)</a>
+      </div>
+    </div>
+  </div>
+  <div class="tl" role="list" aria-label="Two-hour session in four parts, drawn to time scale">
+    <a role="listitem" href="#part1" style="--m:20;--c:var(--p1)"><b>Part I</b><span>Foundations</span><i>20 min</i></a>
+    <a role="listitem" href="#part2" style="--m:65;--c:var(--p2)"><b>Part II</b><span>Principles of responsible agentic AI</span><i>65 min</i></a>
+    <a role="listitem" href="#part3" style="--m:25;--c:var(--p3)"><b>Part III</b><span>Building responsible autonomous systems</span><i>25 min</i></a>
+    <a role="listitem" href="#part4" style="--m:10;--c:var(--p4)"><b>Part IV</b><span>Q&amp;A</span><i>10 min</i></a>
+  </div>
+</header>
+
+<main>
+
+<section class="band" id="overview">
+  <div class="wrap">
+    <div class="ov">
+      <div>
+        <h2>Alignment has to hold across the whole trajectory, not only the final answer</h2>
+        <p>AI systems are moving from generating responses to pursuing goals. An agent interprets a request, plans, calls tools, keeps memory, and takes actions on external systems, often over many steps with little direct supervision. That makes it useful for managing schedules, building and testing software, or coordinating an emergency response. It also changes what can go wrong: one flawed step carries forward, errors accumulate across decisions, actions affect the world, and failures become hard to detect or reverse.</p>
+        <p>This tutorial gives a structured introduction to agentic AI alignment. We begin with foundations: how agentic systems differ from LLM workflows, RAG, and single agents, how agents are built, and where alignment can fail. We then cover four principles of responsible agentic AI (fairness, explainability, security and privacy, and human-centered design), and close with deployment and governance, case studies in healthcare, finance, and marine operations, and open research directions.</p>
+        <p>The topics matter directly to the Big Data community, because agents increasingly retrieve, process, store, and act on large and constantly changing data. The material is grounded in our forthcoming Springer Nature book, <a href="#book"><i>Agentic AI Alignment: Principles, Methods, and Deployment of Responsible Autonomous Systems</i></a>.</p>
+      </div>
+      <figure class="traj" aria-label="Trajectory-level alignment">
+        <div class="intent">Human intentions, permissions, and constraints apply at every step</div>
+        <ol class="steps">
+          <li>Interpret the goal<small>Objective, constraints, and priorities</small></li>
+          <li>Gather and check information<small>Retrieve, verify coverage and provenance</small></li>
+          <li>Decide and act<small>Tool calls that may change external state</small></li>
+          <li>Review results and update<small>Revise the plan on new evidence</small></li>
+          <li>Deliver the outcome<small>Result, status, and limits</small></li>
+        </ol>
+        <div class="loop"><span aria-hidden="true">↺</span><span><b>Human clarification and correction</b> can send the agent back to revisit affected work.</span></div>
+        <figcaption><b>Output-level</b> alignment asks whether the final response is acceptable. <b>Trajectory-level</b> alignment asks whether goals, decisions, actions, and outcomes stay aligned at every step. An acceptable output does not imply an acceptable process.</figcaption>
+      </figure>
+    </div>
+    <div class="def">
+      <h3>Our working definition</h3>
+      <blockquote>Agentic AI alignment concerns whether an agent’s goals, decisions, actions, and outcomes remain consistent with relevant human intentions and applicable constraints throughout task execution, while remaining open to effective human guidance and correction.</blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="framework">
+  <div class="wrap">
+    <div class="fw-head">
+      <h2>Three questions run through every part of the tutorial</h2>
+      <p class="lead">Is the system pursuing the intended goal? Is it acting within the applicable boundaries? Can people effectively guide and correct it? Each section closes by asking them of its own topic.</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead>
+          <tr><th scope="col">Asked about</th><th scope="col">Intended goal<span>Is it pursuing what people meant?</span></th><th scope="col">Applicable boundaries<span>Does it respect permissions and constraints?</span></th><th scope="col">Effective correction<span>Can people guide, stop, and repair it?</span></th></tr>
+        </thead>
+        <tbody>
+          <tr style="--c:var(--p2)"><th scope="row"><a href="#s3"><span class="sw"></span>Fairness</a></th><td data-l="Intended goal">Whose treatment matters?</td><td data-l="Applicable boundaries">Which differences are legitimate?</td><td data-l="Effective correction">Can affected people contest and repair?</td></tr>
+          <tr style="--c:var(--p2)"><th scope="row"><a href="#s4"><span class="sw"></span>Explainability</a></th><td data-l="Intended goal">How was the goal interpreted and revised?</td><td data-l="Applicable boundaries">Which policy authorized each action?</td><td data-l="Effective correction">Is there still time to pause, contest, or undo?</td></tr>
+          <tr style="--c:var(--p2)"><th scope="row"><a href="#s5"><span class="sw"></span>Security and privacy</a></th><td data-l="Intended goal">Can untrusted content redefine the task?</td><td data-l="Applicable boundaries">What may it access, keep, and disclose?</td><td data-l="Effective correction">Can a compromise be contained in time?</td></tr>
+          <tr style="--c:var(--p3)"><th scope="row"><a href="#s7"><span class="sw"></span>Governance</a></th><td data-l="Intended goal">Whose authority is the agent exercising?</td><td data-l="Applicable boundaries">What may it decide and do, and where?</td><td data-l="Effective correction">Who can observe, contest, and suspend it?</td></tr>
+          <tr style="--c:var(--p3)"><th scope="row"><a href="#s8"><span class="sw"></span>Real deployments</a></th><td data-l="Intended goal">Which stakeholder aims does it serve?</td><td data-l="Applicable boundaries">Is this specific action authorized?</td><td data-l="Effective correction">Does the handoff or stop actually land?</td></tr>
+          <tr style="--c:var(--p3)"><th scope="row"><a href="#s9"><span class="sw"></span>Future systems</a></th><td data-l="Intended goal">Does the goal survive updates?</td><td data-l="Applicable boundaries">What does the evidence still support?</td><td data-l="Effective correction">Can people still withdraw authority?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="agenda">
+  <div class="wrap">
+    <div class="ag-head">
+      <h2>Two hours, four parts, nine sections</h2>
+      <p>Each section follows one chapter of the book. Part II is the core of the tutorial.</p>
+    </div>
+
+    <div class="part" id="part1" style="--c:var(--p1)">
+      <div class="ph"><span>Part I</span><h3>Foundations</h3><a class="who" href="#zhipeng"><img src="assets/img/zhipeng.jpg" alt="">Presented by <b>Zhipeng Yin</b></a><em>20 min</em></div>
+      <div class="secs c2">
+        <article class="sec" id="s1">
+          <h4><span class="n">Section 1</span>Introduction to Agentic AI Alignment</h4>
+          <ul><li><b>1.1</b>From generative AI to agentic AI</li><li><b>1.2</b>What is agentic AI alignment?</li><li><b>1.3</b>Why alignment changes for autonomous agents</li></ul>
+          <p class="take">Capability, task success, and alignment are separate questions. A capable agent can finish the task and still be misaligned.</p>
+          <a class="ch" href="#book">Book chapter 1</a>
+        </article>
+        <article class="sec" id="s2">
+          <h4><span class="n">Section 2</span>Foundations of Agentic AI Alignment</h4>
+          <ul><li><b>2.1</b>Agent architecture and operational loop</li><li><b>2.2</b>Core components: planning, memory, tools, human feedback, multi-agent collaboration</li><li><b>2.3</b>Fundamental alignment challenges</li></ul>
+          <p class="take">Every capability adds a point where the agent can depart from intent, and failures propagate across them.</p>
+          <a class="ch" href="#book">Book chapter 2</a>
+        </article>
+      </div>
+    </div>
+
+    <div class="part" id="part2" style="--c:var(--p2)">
+      <div class="ph"><span>Part II</span><h3>Principles of Responsible Agentic AI</h3><a class="who" href="#zichong"><img src="assets/img/zichong.jpg" alt="">Presented by <b>Zichong Wang</b></a><em>65 min</em></div>
+      <div class="secs c4">
+        <article class="sec" id="s3">
+          <h4><span class="n">Section 3</span>Fairness in Agentic AI</h4>
+          <ul><li><b>3.1</b>Foundations of agentic AI fairness</li><li><b>3.2</b>Sources of bias in autonomous agents</li><li><b>3.3</b>Fairness-aware alignment methods, from training to adaptation time</li><li><b>3.4</b>Evaluation and benchmarks</li><li><b>3.5</b>Open challenges</li></ul>
+          <p class="take">Fairness is a property of the trajectory: judge both outcomes and process.</p>
+          <a class="ch" href="#book">Book chapter 3</a>
+        </article>
+        <article class="sec" id="s4">
+          <h4><span class="n">Section 4</span>Explainable Agentic AI</h4>
+          <ul><li><b>4.1</b>Foundations of explainability</li><li><b>4.2</b>Sources of opacity in autonomous agents</li><li><b>4.3</b>Explainability methods</li><li><b>4.4</b>Layered evaluation: faithfulness, humans, and benchmarks</li><li><b>4.5</b>Open challenges</li></ul>
+          <p class="take">A fluent narrative is an interface, not proof. Explanations need independent evidence.</p>
+          <a class="ch" href="#book">Book chapter 4</a>
+        </article>
+        <article class="sec" id="s5">
+          <h4><span class="n">Section 5</span>Security and Privacy for Agentic AI</h4>
+          <ul><li><b>5.1</b>Security and privacy as alignment</li><li><b>5.2</b>Instruction and goal manipulation</li><li><b>5.3</b>Safety-alignment circumvention</li><li><b>5.4</b>Model, memory, and supply-chain compromise</li><li><b>5.5</b>Privacy across the agent lifecycle</li></ul>
+          <p class="take">Alignment cannot be secured at the model level alone. Treat model output as a proposal and grant least privilege.</p>
+          <a class="ch" href="#book">Book chapter 5</a>
+        </article>
+        <article class="sec" id="s6">
+          <h4><span class="n">Section 6</span>Human-Centered Agentic AI</h4>
+          <ul><li><b>6.1</b>Human-centered AI for an autonomous world</li><li><b>6.2</b>Human oversight and control</li><li><b>6.3</b>Trustworthy human–agent collaboration</li><li><b>6.4</b>Designing aligned agentic AI systems</li><li><b>6.5</b>Evaluating human-centered agentic AI</li></ul>
+          <p class="take">Build calibrated trust, not maximal trust. Task success alone does not show that people remain in control.</p>
+          <a class="ch" href="#book">Book chapter 6</a>
+        </article>
+      </div>
+    </div>
+
+    <div class="part" id="part3" style="--c:var(--p3)">
+      <div class="ph"><span>Part III</span><h3>Building Responsible Autonomous Systems</h3><a class="who" href="#michael"><img src="assets/img/michael.jpg" alt="">Presented by <b>Michael Larionov</b></a><em>25 min</em></div>
+      <div class="secs c3">
+        <article class="sec" id="s7">
+          <h4><span class="n">Section 7</span>Deployment and Governance</h4>
+          <ul><li><b>7.1</b>From alignment to governance</li><li><b>7.2</b>Governing agent deployment</li><li><b>7.3</b>Monitoring and meaningful oversight</li><li><b>7.4</b>Evaluation and runtime governance</li><li><b>7.5</b>Auditing, accountability, and liability</li><li><b>7.6</b>Legal and regulatory frameworks</li><li><b>7.7</b>Organizational governance</li><li><b>7.8</b>Societal impacts and open challenges</li></ul>
+          <p class="take">Governance concerns delegated authority. Never grant more than you can justify, monitor, and govern.</p>
+          <a class="ch" href="#book">Book chapter 7</a>
+        </article>
+        <article class="sec" id="s8">
+          <h4><span class="n">Section 8</span>Applications and Case Studies</h4>
+          <ul><li><b>8.1</b>Analytical framework</li><li><b>8.2</b>Healthcare: clinical handoff</li><li><b>8.3</b>Finance: accounts and payments</li><li><b>8.4</b>Public services and marine mission execution</li><li><b>8.5</b>Lessons learned</li></ul>
+          <p class="take">Check alignment at four transitions (goal, plan, action, outcome) and scale assurance with consequence and irreversibility.</p>
+          <a class="ch" href="#book">Book chapter 8</a>
+        </article>
+        <article class="sec" id="s9">
+          <h4><span class="n">Section 9</span>Future Directions</h4>
+          <ul><li><b>9.1</b>Toward continual alignment assurance</li><li><b>9.2</b>Self-improving agents</li><li><b>9.3</b>Multi-agent ecosystems</li><li><b>9.4</b>Toward responsible AGI</li><li><b>9.5</b>Open research challenges</li><li><b>9.6</b>A roadmap for continual assurance</li></ul>
+          <p class="take">Evidence has a scope and a lifetime. Scale responsibility with capability, not with an AGI label.</p>
+          <a class="ch" href="#book">Book chapter 9</a>
+        </article>
+      </div>
+    </div>
+
+    <div class="part" id="part4" style="--c:var(--p4)">
+      <div class="ph"><span>Part IV</span><h3>Discussion and Q&amp;A</h3><a class="who" href="#speakers"><img src="assets/img/zhipeng.jpg" alt=""><img src="assets/img/zichong.jpg" alt=""><img src="assets/img/michael.jpg" alt="">All presenters</a><em>10 min</em></div>
+      <div class="secs"><p class="qa">Open discussion with the presenters on any part of the tutorial.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="speakers">
+  <div class="wrap">
+    <h2>Presenters</h2>
+    <div class="spk">
+      <article class="person" id="zhipeng">
+        <img src="assets/img/zhipeng.jpg" alt="Portrait of Zhipeng Yin" width="480" height="480">
+        <h3>Zhipeng Yin</h3>
+        <p class="pt" style="--c:var(--p1)">Presents Part I: Foundations</p>
+        <p class="role">Ph.D. Candidate, Knight Foundation School of Computing and Information Sciences, Florida International University</p>
+        <div class="plinks"><a href="https://zhipengy.com/">Homepage</a><a href="https://scholar.google.com/citations?user=1nVpMXgAAAAJ&amp;hl=en">Google Scholar</a></div>
+        <p>Zhipeng works on trustworthy AI, with a focus on the fairness, reliability, and controllability of large language models and AI agents, fair graph learning, and copyright and intellectual-property questions raised by generative models. He received the Best Student Paper Award at ECML-PKDD 2025 and has co-presented tutorials at ICDM 2024 and IJCAI 2025. He co-authored the book's chapters on fairness and on applications and case studies.</p>
+      </article>
+      <article class="person" id="zichong">
+        <img src="assets/img/zichong.jpg" alt="Portrait of Zichong Wang" width="480" height="480">
+        <h3>Zichong Wang</h3>
+        <p class="pt" style="--c:var(--p2)">Presents Part II: Principles of Responsible Agentic AI</p>
+        <p class="role">Ph.D. in Computer Science, Knight Foundation School of Computing and Information Sciences, Florida International University</p>
+        <div class="plinks"><a href="https://zichongwang.com/">Homepage</a><a href="https://scholar.google.com/citations?user=NgxMqeEAAAAJ">Google Scholar</a></div>
+        <p>Zichong’s research spans machine learning and graph mining, with a focus on trustworthy AI: generalization, explanation, and fairness, along with causal machine learning and large language models. His recognitions include the ECML-PKDD 2025 Best Student Paper Award and Distinguished Program Committee Member Award, and an FIU Dissertation Fellowship. He has presented tutorials at CIKM, ICDM, and IJCAI, and serves on the program committees of ICML, ICLR, NeurIPS, AAAI, and IJCAI.</p>
+      </article>
+      <article class="person" id="michael">
+        <img src="assets/img/michael.jpg" alt="Portrait of Michael Larionov" width="480" height="480">
+        <h3>Michael Larionov</h3>
+        <p class="pt" style="--c:var(--p3)">Presents Part III: Building Responsible Autonomous Systems</p>
+        <p class="role">Undergraduate student in Statistics and Machine Learning, Carnegie Mellon University</p>
+        <div class="plinks"><a href="https://www.linkedin.com/in/michael-larionov/">LinkedIn</a></div>
+        <p>Michael’s research interests are fairness in natural language processing, multilingual fairness, and evaluating bias in language models.</p>
+      </article>
+      <article class="person" id="wenbin">
+        <img src="assets/img/wenbin.jpg" alt="Portrait of Wenbin Zhang" width="480" height="480">
+        <h3>Wenbin Zhang</h3>
+        <p class="pt" style="--c:var(--p4)">Editor of the book</p>
+        <p class="role">Assistant Professor, Knight Foundation School of Computing and Information Sciences, Florida International University</p>
+        <div class="plinks"><a href="https://users.cs.fiu.edu/~wbzhang/">Homepage</a><a href="https://scholar.google.com/citations?user=M802p54AAAAJ">Google Scholar</a></div>
+        <p>Wenbin works on trustworthy, human-aligned AI and its use in high-stakes domains such as healthcare, finance, digital forensics, climate, and law. His work has received the FAccT 2023 Best Paper Award and the ECML-PKDD 2025 Best Student Paper Award, and is supported by NSF and NIH. He is an Associate Editor of ACM Computing Surveys, an Action Editor for Machine Learning, Data Mining and Knowledge Discovery, and Neural Networks, and the editor of the book this tutorial draws on.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="book">
+  <div class="wrap book">
+    <img src="assets/img/book-cover.jpg" alt="Cover of Agentic AI Alignment, edited by Wenbin Zhang, Springer" width="520" height="779">
+    <div>
+      <h2>The tutorial follows our forthcoming book</h2>
+      <p class="cite"><i>Agentic AI Alignment: Principles, Methods, and Deployment of Responsible Autonomous Systems.</i> Wenbin Zhang (Ed.). Springer Nature, 2026 (in progress). Section <i>n</i> of the agenda draws on chapter <i>n</i>.</p>
+      <ol class="chs">
+        <li><b>1</b><div>Introduction to Agentic AI Alignment<span>Jie Yang, Wenbin Zhang</span></div></li>
+        <li><b>2</b><div>Foundations of Agentic AI Alignment<span>Jie Yang, Wenbin Zhang</span></div></li>
+        <li><b>3</b><div>Fairness in Agentic AI<span>Zhipeng Yin, Zichong Wang, Wenbin Zhang</span></div></li>
+        <li><b>4</b><div>Explainable Agentic AI<span>Zhong Chen, Wenbin Zhang</span></div></li>
+        <li><b>5</b><div>Security and Privacy for Agentic AI<span>Guangjing Wang</span></div></li>
+        <li><b>6</b><div>Human-Centered Agentic AI<span>Chen Chen</span></div></li>
+        <li><b>7</b><div>Deployment and Governance<span>Shaoming Cheng, Laurie Schintler, Wenbin Zhang</span></div></li>
+        <li><b>8</b><div>Applications and Case Studies<span>Zhili Wang, Zhipeng Yin, Yi He</span></div></li>
+        <li><b>9</b><div>Future Directions<span>Jun Zhuang, Wenbin Zhang</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Questions about the tutorial?</h2>
+    <p class="lead" style="color:#c9cfdb">Write to the contact person, Zhipeng Yin, or to any of the authors below.</p>
+    <div class="cgrid">
+      <div style="--c:var(--p1)"><b>Zhipeng Yin</b><span>Contact person, Part I presenter</span><br><a href="mailto:zhip.y7@gmail.com">zhip.y7@gmail.com</a></div>
+      <div style="--c:var(--p2)"><b>Zichong Wang</b><span>Part II presenter</span><br><a href="mailto:zichonglwang@gmail.com">zichonglwang@gmail.com</a></div>
+      <div style="--c:var(--p3)"><b>Michael Larionov</b><span>Part III presenter</span><br><a href="mailto:larionomichael0@gmail.com">larionomichael0@gmail.com</a></div>
+      <div style="--c:var(--p4)"><b>Wenbin Zhang</b><span>Book editor</span><br><a href="mailto:wenbinzhang2008@gmail.com">wenbinzhang2008@gmail.com</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Agentic AI Alignment Tutorial, IEEE BigData 2026. Maintained by <a href="https://zhipengy.com/">Zhipeng Yin</a>.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+</body>
+</html>
